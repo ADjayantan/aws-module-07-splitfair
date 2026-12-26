@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SplitFair | Split a bill in rupees</title>
+<meta name="description" content="Split an Indian rupee bill evenly between 2 to 20 people, down to the last paisa.">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1a3127;background:#f5f3eb;font:17px/1.5 'Segoe UI',sans-serif}main{width:min(90%,950px);margin:auto}header,footer,.line,.counter,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}header,footer{padding:28px 0;font-size:14px}header{border-bottom:1px solid #c9cec2}.logo{font-size:23px;letter-spacing:-1px;display:flex;align-items:center;gap:9px}.logo i{display:inline-block;background:linear-gradient(120deg,#204b34 47%,transparent 47% 53%,#e66f44 53%);width:30px;height:30px;border-radius:50%}a{color:inherit;text-underline-offset:4px}article{display:grid;grid-template-columns:1.03fr 1fr;gap:10%;align-items:start;margin:60px 0}h1{font:normal clamp(45px,5.7vw,69px)/1.02 Georgia,serif;letter-spacing:-.065em;margin:0 0 16px}p{color:#506357;margin:0 0 28px}label,.cap{font-size:14px;font-weight:600;display:block;margin-bottom:7px}.cash,.counter{border-radius:12px;border:1px solid #bbc6b8;background:white;padding:0 16px;height:61px;margin-bottom:21px}.cash{display:flex;align-items:center;gap:10px;color:#68796f;font-size:23px}.cash:focus-within{outline:2px solid #2a6544}button,input{font:600 19px 'Segoe UI',sans-serif;color:#1a3127}input{border:0;background:none;width:100%;min-width:0;font-size:23px;outline:none}.counter{padding:0 10px}.counter button{background:#e6eddf;border-radius:9px;color:#143c2e;line-height:1;width:41px;height:41px;font-size:25px}output{font-weight:600;font-size:20px}button{border:none;cursor:pointer}button:disabled{opacity:.4;cursor:default}button:hover:enabled{filter:brightness(.91)}button:focus-visible,a:focus-visible{outline:3px solid #d9602e;outline-offset:4px}.primary{width:100%;background:#154831;color:#fff;border-radius:12px;padding:17px;font-size:17px}.options{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center;font-size:14px}.options button{background:none;padding:4px 8px;color:#24533b;font-size:14px;border-bottom:1px dashed #66806d}.receipt{background:#fff;padding:32px 30px 37px;position:relative;box-shadow:0 13px 31px #1b35130c;align-self:center;border-top:6px solid #ef885f}.receipt:after{content:'';position:absolute;left:0;bottom:-10px;width:100%;height:11px;background:linear-gradient(135deg,white 50%,transparent 51%) 0 0/20px 100%,linear-gradient(225deg,white 50%,transparent 51%) 0 0/20px 100%}.cap{color:#6c715e;letter-spacing:.11em;font:600 14px Consolas,monospace;text-transform:uppercase}.amount{font:normal 40px Georgia,serif;letter-spacing:-.04em;margin:12px 0 5px}.line{padding:10px 0;gap:10px;font-variant-numeric:tabular-nums}.list{border-block:1px dashed #acb5a9;margin:20px 0 10px;padding:9px 0}.note{margin:18px 0 0;padding:14px;background:#edf4e5;font-size:15px;color:#244831;border-radius:6px}#err{margin-top:10px;color:#992d16}#copy{border-radius:7px;background:#f2efe8;font-size:15px;padding:10px 16px;margin-top:22px;width:100%}footer{border-top:1px solid #c9cec2;color:#52645a}
+@media(max-width:740px){article{grid-template-columns:1fr;gap:36px;margin:31px 0 42px}header,footer{padding:18px 0}main{max-width:460px}.receipt{padding:25px 21px 29px}.amount{font-size:35px}h1{font-size:48px}.line{font-size:16px}}
+</style></head>
+<body><main>
+<header><strong class="logo"><i></i>SplitFair</strong><a href="https://github.com/ADjayantan/aws-module-07-splitfair">View code ↗</a></header>
+<article><form>
+<h1>Split the bill.</h1>
+<p>Share an expense down to the last paisa.</p>
+<label for="bill">Bill amount</label><div class="cash">₹<input id="bill" required inputmode="decimal" autocomplete="off" maxlength="10" value="100" aria-describedby="err"></div>
+<span class="cap" id="who">People</span><div role="group" aria-labelledby="who" class="counter"><button id="minus" type="button" aria-label="Remove one person">−</button><output id="people">3</output><button id="plus" type="button" aria-label="Add one person">+</button></div>
+<button type="submit" class="primary">Split equally →</button>
+<div class="options">Try a bill <button type="button" data-example="100">₹100</button><button type="button" data-example="750">₹750</button><button type="button" data-example="1249.50">₹1,249.50</button></div>
+<div id="err" role="alert"></div>
+</form>
+<section class="receipt" aria-live="polite"><div class="cap">Your split</div><div class="amount" id="total">Calculating…</div><div id="summary"></div><div class="list"></div><div class="line"><b>Shares add up to</b><b id="check">—</b></div><div class="note"></div><button id="copy" disabled>Copy split</button></section></article>
+<footer><span>Built by Jayantan AD</span><a href="https://github.com/ADjayantan/aws-module-07-splitfair#architecture">Architecture ↗</a></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), bill=$('#bill'), people=$('#people'), form=$('form');
+const rupees=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'});
+const money=n=>rupees.format(n/100);
+let generation=0,share='';
+function reset(){
+  generation++;
+  $('#copy').disabled=true;
+  $('#copy').textContent='Copy split';
+  $('#total').textContent='Ready to split';
+  $('#summary').textContent='Choose Split equally to update the amounts.';
+  $('.list').replaceChildren();
+  $('#check').textContent='—';
+  $('.note').hidden=true;
+  $('#err').textContent='';
+}
+bill.oninput=reset;
+function count(change){
+  people.value=String(Number(people.value)+change);
+  $('#minus').disabled=people.value==='2';
+  $('#plus').disabled=people.value==='20';
+  reset();
+}
+$('#minus').onclick=()=>count(-1);
+$('#plus').onclick=()=>count(1);
+document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>{bill.value=b.dataset.example;form.requestSubmit()});
+form.onsubmit=async e=>{
+  e.preventDefault();reset();
+  const id=generation;
+  $('#total').textContent='Calculating…';
+  $('#summary').textContent='';
+  try{
+    const response=await fetch('/api/split',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:bill.value.trim(),people:Number(people.value)})});
+    const data=await response.json();
+    if(id!==generation)return;
+    if(!response.ok){reset();$('#err').textContent=data.error;return}
+    const shares=data.sharesPaise;
+    $('#total').textContent=money(data.totalPaise);
+    $('#summary').textContent='Shared by '+shares.length+' people';
+    const lines=shares.map((v,i)=>{
+      const row=document.createElement('div');row.className='line';
+      const name=document.createElement('span'),amount=document.createElement('strong');
+      name.textContent='Person '+(i+1);amount.textContent=money(v);
+      row.append(name,amount);$('.list').append(row);
+      return name.textContent+'   '+amount.textContent;
+    });
+    $('#check').textContent=money(shares.reduce((a,b)=>a+b,0));
+    $('.note').hidden=false;
+    $('.note').textContent=shares[0]===shares.at(-1)?'Everyone pays the same amount.':'The larger shares include one extra paisa each so the total matches exactly.';
+    share=['SplitFair • '+money(data.totalPaise),...lines].join('\n');
+    $('#copy').disabled=false;
+    if(e.submitter && innerWidth<=740) $('.receipt').scrollIntoView({block:'nearest'});
+  }catch{if(id===generation){reset();$('#err').textContent='Could not reach the calculator. Please try again.'}}
+};
+$('#copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(share);$('#copy').textContent='Copied ✓'}
+  catch{$('#err').textContent='Select and copy the shares from the receipt.'}
+};
+form.requestSubmit();
+</script></body></html>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="480" viewBox="0 0 1080 480" role="img" aria-labelledby="title desc">
+<title id="title">SplitFair proposed AWS architecture</title>
+<desc id="desc">API Gateway passes requests to Lambda. Its IAM execution role allows log delivery to CloudWatch Logs. The live demo runs on Vercel.</desc>
+<rect width="1080" height="480" rx="16" fill="#f6f4ec"/>
+<g font-family="Segoe UI, sans-serif" fill="#143b30">
+<text x="45" y="52" font-size="17" font-weight="bold" letter-spacing="3">SPLITFAIR   /   MODULE 07</text>
+<text x="45" y="101" font-family="Georgia, serif" font-size="38">Proposed AWS architecture</text>
+<g stroke="#386c57" stroke-width="3" fill="none"><path d="M240 210H389l-10 -8m10 8-10 8M636 210H783l-10 -8m10 8-10 8M903 257v53l-8 -10m8 10 8 -10M636 356H711V247H783l-10 -8m10 8-10 8"/></g>
+<g fill="#143b30"><rect x="44" y="160" width="196" height="98" rx="12"/><rect x="390" y="160" width="246" height="98" rx="12"/><rect x="784" y="160" width="248" height="98" rx="12"/></g>
+<g fill="#dfebe2"><rect x="390" y="311" width="246" height="89" rx="12"/><rect x="784" y="311" width="248" height="89" rx="12"/></g>
+<g text-anchor="middle">
+<g fill="white" font-size="22" font-weight="bold"><text x="142" y="201">Browser</text><text x="513" y="201">API Gateway</text><text x="908" y="201">AWS Lambda</text></g>
+<g fill="#e7ecdf" font-size="16"><text x="142" y="231">Bill and group size</text><text x="513" y="231">GET /  and  POST /api/split</text><text x="908" y="231">HTML or JSON response</text></g>
+<g font-size="16"><text x="313" y="198">HTTPS</text><text x="707" y="198">Invoke</text><text x="947" y="289">Logs</text></g>
+<g font-size="21" font-weight="bold"><text x="513" y="348">IAM execution role</text><text x="908" y="348">CloudWatch Logs</text></g>
+<g font-size="16"><text x="513" y="374">Basic logging permissions</text><text x="908" y="374">7-day retention</text></g></g>
+<text x="45" y="448" font-size="17">The live demo runs on Vercel. AWS deployment is pending account activation.</text></g></svg>

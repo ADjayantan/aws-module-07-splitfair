@@ -1,0 +1,6 @@
+.vercel
+.env*
+public/
+node_modules/
+.aws-sam/
+samconfig.toml
